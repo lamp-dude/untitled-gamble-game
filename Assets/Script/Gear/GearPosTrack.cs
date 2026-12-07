@@ -44,7 +44,7 @@ public class GearPosTrack : MonoBehaviour
 
     private void CalculateAccuracy()
     {
-        float error = Math.Abs(transform.eulerAngles.y - targetRotation);
+        float error = Math.Abs(Mathf.DeltaAngle(targetRotation,transform.rotation.eulerAngles.y));
         if (error >= rotationTolereance)
         {
             return;
