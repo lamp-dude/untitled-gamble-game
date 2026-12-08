@@ -5,7 +5,7 @@ public class Gear : MonoBehaviour
 
     [SerializeField] int gearTeeth = 10;
     [SerializeField] public Gear gearInput;
-
+    [SerializeField] private bool stacked;
     private Gear rootGear;
     private GearInput rootGearInput;
     private bool drive = false;
@@ -51,7 +51,10 @@ public class Gear : MonoBehaviour
         }
         gearInput.Initialize();
         rootGear = gearInput.rootGear;
-        cachedRatio = -1 * (gearInput.gearTeeth * 1f / gearTeeth);
+        if (!stacked)
+            cachedRatio = -1 * (gearInput.gearTeeth * 1f / gearTeeth)*gearInput.cachedRatio;
+        else
+            cachedRatio = gearInput.cachedRatio;
         // -1 for rotation direction, 
         initialized = true;
         Debug.Log("rootGear:" + rootGear.name);
