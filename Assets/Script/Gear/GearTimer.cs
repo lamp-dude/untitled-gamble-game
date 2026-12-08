@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using TMPro;
+using Unity.VisualScripting;
+using System;
 
 public class GearTimer : MonoBehaviour
 {
@@ -19,29 +21,40 @@ public class GearTimer : MonoBehaviour
     void Update()
     {
         if (timerDone) return;
-        if (!timerStarted &&
-            (Keyboard.current.eKey.isPressed ||
-             Keyboard.current.qKey.isPressed))
-        {
-            timerStarted = true;
-        }
-
         if (timerStarted)
         {
             timer -= Time.deltaTime;
 
+            // stop timer when submit
             if (timer <= 0f)
             {
                 timer = 0f;
                 timerDone = true;
+                PuzzleManager.Phil.SubmitPuzzle();
             }
 
             UpdateTimerDisplay();
         }
     }
-
+    public void TimerStart()
+    {
+        timerStarted = true;
+    }
+    public void TimerStop()
+    {
+        timerDone = true;
+    }
+    public float GetTimeLeft()
+    {
+        return timer;
+    }
+    public float GetTimeLimit()
+    {
+        return timeLimit;
+    }
     void UpdateTimerDisplay()
     {
         timerText.text = "Time: " + timer.ToString("F1") + "s";
     }
+
 }

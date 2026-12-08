@@ -7,6 +7,7 @@ public class Gear : MonoBehaviour
     [SerializeField] public Gear gearInput;
 
     private Gear rootGear;
+    private GearInput rootGearInput;
     private bool drive = false;
     private bool initialized = false;
     private float cachedRatio = 1f;
@@ -16,20 +17,27 @@ public class Gear : MonoBehaviour
     public Gear GetRootGear()
     {
         return rootGear;
-    } 
+    }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Awake()
     {
         drive = !gearInput; // player can move the gear if there is no other input
         Initialize();
     }
+    void Start()
+    {
+        rootGearInput = rootGear.gameObject.GetComponent<GearInput>();
+    }
 
     // Update is called once per frame
     void Update()
     {
-        if (!drive)
+        if (!drive && rootGearInput.angularVelocity != 0)
         {
-            transform.rotation = Quaternion.Euler(cachedRatio * rootGear.transform.rotation.eulerAngles);
+            transform.Rotate(
+            0f,
+             cachedRatio * rootGearInput.angularVelocity * Time.deltaTime,
+            0f);
         }
     }
     void Initialize() //VERY BAD, NEED TO BE BETTER

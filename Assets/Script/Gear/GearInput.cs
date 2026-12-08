@@ -12,6 +12,11 @@ public class GearInput : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (PuzzleManager.Phil.submitted)
+        {
+            angularVelocity = 0;
+            return;
+        }
         if (Keyboard.current.eKey.isPressed)
         {
             angularVelocity += acceleration * Time.deltaTime;
