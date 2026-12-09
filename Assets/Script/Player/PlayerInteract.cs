@@ -12,15 +12,25 @@ public class PlayerInteract: MonoBehaviour
 
     private GameObject currentInteractable;
     private bool isInteracting;
+    private PlayerDialogue dialogue;
+    private bool npcTarget;
 
     void Start()
     {
+        dialogue = GetComponent<PlayerDialogue>();
         interactionPrompt.SetActive(false);
     }
 
     void Update()
     {
+        if (Keyboard.current == null) return;
+
         if (isInteracting) return;
+        if (dialogue != null && dialogue.IsTalking)
+        {
+            interactionPrompt.SetActive(false);
+            return;
+        }
 
         CheckForInteractable();
 
@@ -34,6 +44,7 @@ public class PlayerInteract: MonoBehaviour
     void CheckForInteractable()
     {
         currentInteractable = null;
+        npcTarget = false;
 
         Ray ray = new Ray(
             playerCamera.transform.position,
@@ -42,13 +53,16 @@ public class PlayerInteract: MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
         {
-            if (hit.collider.CompareTag("Interactable"))
+            // Dialogue owns the shared prompt while looking at an NPC.
+            npcTarget = dialogue != null && hit.collider.GetComponentInParent<NPCDialogue>() != null;
+
+            if (!npcTarget && hit.collider.CompareTag("Interactable"))
             {
                 currentInteractable = hit.collider.gameObject;
             }
         }
 
-        interactionPrompt.SetActive(currentInteractable != null);
+        interactionPrompt.SetActive(currentInteractable != null || npcTarget);
     }
 
     void Interact()
