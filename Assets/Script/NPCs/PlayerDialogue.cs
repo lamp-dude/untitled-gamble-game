@@ -21,6 +21,11 @@ public class PlayerDialogue : MonoBehaviour
     void LateUpdate()
     {
         if (Keyboard.current == null) return;
+        if (CasinoHallProgression.Current != null && CasinoHallProgression.Current.IsPuzzleOpen)
+        {
+            interactionPrompt.SetActive(false);
+            return;
+        }
 
         if (isTalking)
         {
@@ -36,21 +41,16 @@ public class PlayerDialogue : MonoBehaviour
             return;
         }
 
-        currentNPC = null;
+        // PlayerInteract owns target selection and the shared E prompt.
+    }
 
-        Ray ray = new Ray(playerCamera.transform.position, playerCamera.transform.forward);
-
-        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
-            currentNPC = hit.collider.GetComponentInParent<NPCDialogue>();
-
-
-        if (currentNPC != null && Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            isTalking = true;
-
-            interactionPrompt.SetActive(false);
-            currentNPC.StartDialogue();
-        }
+    public void BeginDialogue(NPCDialogue npc)
+    {
+        if (isTalking || npc == null) return;
+        currentNPC = npc;
+        isTalking = true;
+        interactionPrompt.SetActive(false);
+        npc.StartDialogue();
     }
 
     public void EndDialogue()

@@ -20,7 +20,9 @@ public class GearPosTrack : MonoBehaviour
 
     public float CalculateAccuracy()
     {
-        float error = Math.Abs(Mathf.DeltaAngle(targetRotation,transform.rotation.eulerAngles.y));
+        // The puzzle display can be tilted toward the camera. Local Y remains the
+        // gear's mechanical rotation axis regardless of that presentation transform.
+        float error = Math.Abs(Mathf.DeltaAngle(targetRotation, transform.localRotation.eulerAngles.y));
         if (error >= rotationTolereance)
         {
             return 0 ;

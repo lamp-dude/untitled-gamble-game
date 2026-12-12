@@ -12,7 +12,7 @@ public class GearInput : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (PuzzleManager.Phil.submitted)
+        if (PuzzleManager.Phil == null || PuzzleManager.Phil.submitted || Keyboard.current == null)
         {
             angularVelocity = 0;
             return;

@@ -5,6 +5,7 @@ public class PlayerInteract: MonoBehaviour
 {
     [SerializeField] private Camera playerCamera;
     [SerializeField] private float interactDistance = 5f;
+    [SerializeField] private float casinoInteractionDistance = 8f;
     [SerializeField] private GameObject interactionPrompt;
     [SerializeField] private GameObject GearUI;
     [SerializeField] private PlayerController playerController;
@@ -13,7 +14,7 @@ public class PlayerInteract: MonoBehaviour
     private GameObject currentInteractable;
     private bool isInteracting;
     private PlayerDialogue dialogue;
-    private bool npcTarget;
+    private NPCDialogue npcTarget;
 
     void Start()
     {
@@ -34,39 +35,61 @@ public class PlayerInteract: MonoBehaviour
 
         CheckForInteractable();
 
-        if (currentInteractable != null &&
+        if ((currentInteractable != null || npcTarget != null) &&
             Keyboard.current.eKey.wasPressedThisFrame)
         {
-            Interact();
+            if (npcTarget != null) dialogue.BeginDialogue(npcTarget);
+            else Interact();
         }
     }
 
     void CheckForInteractable()
     {
         currentInteractable = null;
-        npcTarget = false;
+        npcTarget = null;
 
         Ray ray = new Ray(
             playerCamera.transform.position,
             playerCamera.transform.forward
         );
 
-        if (Physics.Raycast(ray, out RaycastHit hit, interactDistance))
+        RaycastHit[] hits = Physics.RaycastAll(ray, Mathf.Max(interactDistance, casinoInteractionDistance));
+        System.Array.Sort(hits, (left, right) => left.distance.CompareTo(right.distance));
+
+        foreach (RaycastHit hit in hits)
         {
             // Dialogue owns the shared prompt while looking at an NPC.
-            npcTarget = dialogue != null && hit.collider.GetComponentInParent<NPCDialogue>() != null;
+            NPCDialogue npc = hit.collider.GetComponentInParent<NPCDialogue>();
+            if (hit.distance <= interactDistance && dialogue != null && npc != null)
+            {
+                npcTarget = npc;
+                break;
+            }
 
-            if (!npcTarget && hit.collider.CompareTag("Interactable"))
+            if (hit.distance <= casinoInteractionDistance && CasinoHallProgression.Current != null &&
+                CasinoHallProgression.Current.TryGetWorldInteraction(hit.collider.transform, out currentInteractable))
+            {
+                // CasinoHallProgression owns the puzzle props and their linear gates.
+                break;
+            }
+            if (hit.distance <= interactDistance && hit.collider.CompareTag("Interactable") && CasinoHallProgression.Current == null)
             {
                 currentInteractable = hit.collider.gameObject;
+                break;
             }
         }
 
-        interactionPrompt.SetActive(currentInteractable != null || npcTarget);
+        interactionPrompt.SetActive(currentInteractable != null || npcTarget != null);
     }
 
     void Interact()
     {
+        if (CasinoHallProgression.Current != null &&
+            CasinoHallProgression.Current.TryBeginWorldInteraction(currentInteractable))
+            return;
+
+        if (GearUI == null) return;
+
         isInteracting = true;
 
         interactionPrompt.SetActive(false);
@@ -81,13 +104,20 @@ public class PlayerInteract: MonoBehaviour
 
     public void CloseInteraction()
     {
-        isInteracting = false;
+        if (GearUI != null) GearUI.SetActive(false);
+        SetInteractionMode(false);
+    }
 
-        GearUI.SetActive(false);
-        playerController.enabled = true;
-        crosshair.SetActive(true);
+    public void SetInteractionMode(bool active)
+    {
+        isInteracting = active;
+        currentInteractable = null;
+        if (interactionPrompt != null) interactionPrompt.SetActive(false);
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (playerController != null) playerController.enabled = !active;
+        if (crosshair != null) crosshair.SetActive(!active);
+
+        Cursor.lockState = active ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = active;
     }
 }

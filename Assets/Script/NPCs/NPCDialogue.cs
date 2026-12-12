@@ -19,7 +19,7 @@ public class NPCDialogue : MonoBehaviour
     void Awake()
     {
         if (dialogueBox != null) dialogueBox.SetActive(false);
-        TMP_FontAsset font = dialogueText != null ? dialogueText.font : null;
+        TMP_FontAsset font = dialogueText != null ? dialogueText.font : TMP_Settings.defaultFontAsset;
         if (dialogueText != null) dialogueText.gameObject.SetActive(false);
         var root = new GameObject("Dialogue Bubble", typeof(RectTransform), typeof(Canvas));
         dialogueCanvas = root.transform;
@@ -63,6 +63,8 @@ public class NPCDialogue : MonoBehaviour
 
     public void StartDialogue()
     {
+        CasinoHallProgression.Current?.PrepareNpcDialogue(gameObject, this);
+
         if (dialogueLines == null || dialogueLines.Length == 0)
         {
             FindFirstObjectByType<PlayerDialogue>().EndDialogue();
@@ -82,6 +84,7 @@ public class NPCDialogue : MonoBehaviour
         {
             dialogueBox.SetActive(false);
             FindFirstObjectByType<PlayerDialogue>().EndDialogue();
+            CasinoHallProgression.Current?.DialogueFinished(gameObject);
             return;
         }
 
