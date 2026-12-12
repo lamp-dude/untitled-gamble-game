@@ -32,7 +32,7 @@ public class Gear : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (!drive && rootGearInput.angularVelocity != 0)
+        if (!drive && rootGearInput.angularVelocity != 0 && gearInput.enabled)
         {
             transform.Rotate(
             0f,

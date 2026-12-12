@@ -19,6 +19,7 @@ public sealed class CasinoHallProgression : MonoBehaviour
 
     [Header("Existing puzzle prefabs, in story order")]
     [SerializeField] private GameObject[] puzzlePrefabs;
+    [SerializeField] private TextMeshProUGUI textbox;
 
     private enum Step
     {
@@ -287,7 +288,8 @@ public sealed class CasinoHallProgression : MonoBehaviour
         Step.SecurityIntroduction => new[]
         {
             "Finally! Took you long enough.",
-            "We got a little situation here. I need a special token from the clerk, but she locked it inside her cash register.",
+            "We got a little situation here.",
+            "I need a special token from the clerk, but she locked it inside her cash register.",
             "Can you help me figure out this mechanism?",
             "Shhhhh... we never had this conversation."
         },
@@ -624,6 +626,6 @@ public sealed class CasinoHallProgression : MonoBehaviour
 
     private void SetObjective(string message)
     {
-        Debug.Log($"[Casino Progression] {message}");
+        textbox.text = "Task \n*" + message;
     }
 }
